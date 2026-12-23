@@ -510,6 +510,7 @@ namespace RT64 {
         uint32_t srcVel;
         uint32_t srcTc;
         uint32_t srcTcVel;
+        uint32_t srcColVel;
         uint32_t srcCol;
         uint32_t srcNorm;
         uint32_t srcViewProjIndices;
@@ -551,6 +552,7 @@ namespace RT64 {
             dstPos = builder.addReadWriteStructuredBuffer(19);
             dstTc = builder.addReadWriteStructuredBuffer(20);
             dstCol = builder.addReadWriteStructuredBuffer(21);
+            srcColVel = builder.addFormattedBuffer(22);
             builder.end();
 
             if (device != nullptr) {

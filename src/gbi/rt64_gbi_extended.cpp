@@ -147,7 +147,8 @@ namespace RT64 {
             const uint8_t editable = (*dl)->p0(19, 1);
             const uint8_t aspect = (*dl)->p0(20, 2);
             const uint8_t lookat = (*dl)->p0(24, 2);
-            state->rsp->matrixId(id, push, proj, mode, pos, rot, scale, skew, persp, vpos, vtc, tile, lookat, order, aspect, editable, idIsAddress, editGroup);
+            const uint8_t color = (*dl)->p0(26, 2);
+            state->rsp->matrixId(id, push, proj, mode, pos, rot, scale, skew, persp, vpos, vtc, color, tile, lookat, order, aspect, editable, idIsAddress, editGroup);
         }
 
         void matrixGroupV1(State *state, DisplayList **dl) {

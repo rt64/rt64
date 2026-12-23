@@ -666,6 +666,7 @@ namespace RT64 {
         auto &tcFloats = workload.drawData.tcFloats;
         auto &tcVelFloats = workload.drawData.tcVelFloats;
         auto &normColBytes = workload.drawData.normColBytes;
+        auto &colVelFloats = workload.drawData.colVelFloats;
         auto &viewProjIndices = workload.drawData.viewProjIndices;
         auto &worldIndices = workload.drawData.worldIndices;
         auto &fogIndices = workload.drawData.fogIndices;
@@ -685,6 +686,7 @@ namespace RT64 {
             normColBytes.emplace_back(v.color.g);
             normColBytes.emplace_back(v.color.b);
             normColBytes.emplace_back(v.color.a);
+            colVelFloats.insert(colVelFloats.end(), 4, 0.0f);
             viewProjIndices.emplace_back(curViewProjIndex);
             worldIndices.emplace_back(curTransformIndex);
             fogIndices.emplace_back(curFogIndex);
@@ -744,6 +746,7 @@ namespace RT64 {
         const int workloadCursor = state->ext.workloadQueue->writeCursor;
         Workload &workload = state->ext.workloadQueue->workloads[workloadCursor];
         auto &normColBytes = workload.drawData.normColBytes;
+        auto &colVelFloats = workload.drawData.colVelFloats;
         auto &tcFloats = workload.drawData.tcFloats;
         auto &tcVelFloats = workload.drawData.tcVelFloats;
         auto &fogIndices = workload.drawData.fogIndices;
@@ -770,6 +773,7 @@ namespace RT64 {
             normColBytes.emplace_back(normColBytes[globalIndex * 4 + 1]);
             normColBytes.emplace_back(normColBytes[globalIndex * 4 + 2]);
             normColBytes.emplace_back(normColBytes[globalIndex * 4 + 3]);
+            colVelFloats.insert(colVelFloats.end(), 4, 0.0f);
             tcFloats.emplace_back(tcFloats[globalIndex * 2 + 0]);
             tcFloats.emplace_back(tcFloats[globalIndex * 2 + 1]);
             tcVelFloats.emplace_back(tcVelFloats[globalIndex * 2 + 0]);
@@ -1192,7 +1196,7 @@ namespace RT64 {
         state->updateDrawStatusAttribute(DrawAttribute::ExtendedType);
     }
 
-    void RSP::matrixId(uint32_t id, bool push, bool proj, bool decompose, uint8_t pos, uint8_t rot, uint8_t scale, uint8_t skew, uint8_t persp, uint8_t vpos, uint8_t vtc, uint8_t tile, uint8_t lookat, uint8_t order, uint8_t aspect, uint8_t editable, bool idIsAddress, bool editGroup) {
+    void RSP::matrixId(uint32_t id, bool push, bool proj, bool decompose, uint8_t pos, uint8_t rot, uint8_t scale, uint8_t skew, uint8_t persp, uint8_t vpos, uint8_t vtc, uint8_t color, uint8_t tile, uint8_t lookat, uint8_t order, uint8_t aspect, uint8_t editable, bool idIsAddress, bool editGroup) {
         assert((idIsAddress == editGroup) && "This case is not supported yet.");
 
         auto setGroupProperties = [=](TransformGroup* dstGroup, bool newGroup) {
@@ -1205,6 +1209,7 @@ namespace RT64 {
                 dstGroup->perspectiveInterpolation = persp;
                 dstGroup->vertexInterpolation = vpos;
                 dstGroup->texcoordInterpolation = vtc;
+                dstGroup->colorInterpolation = color;
                 dstGroup->tileInterpolation = tile;
                 dstGroup->lookAtInterpolation = lookat;
                 dstGroup->ordering = order;

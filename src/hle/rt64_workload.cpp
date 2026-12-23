@@ -48,6 +48,7 @@ namespace RT64 {
         drawData.tcFloats.clear();
         drawData.tcVelFloats.clear();
         drawData.normColBytes.clear();
+        drawData.colVelFloats.clear();
         drawData.viewProjIndices.clear();
         drawData.worldIndices.clear();
         drawData.fogIndices.clear();
@@ -122,6 +123,7 @@ namespace RT64 {
         r.tcFloats = { 0, 0 };
         r.tcVelFloats = { 0, 0 };
         r.normColBytes = { 0, 0 };
+        r.colVelFloats = { 0, 0 };
         r.viewProjIndices = { 0, 0 };
         r.worldIndices = { 0, 0 };
         r.fogIndices = { 0, 0 };
@@ -167,6 +169,7 @@ namespace RT64 {
         r.tcFloats.second = drawData.tcFloats.size();
         r.tcVelFloats.second = drawData.tcVelFloats.size();
         r.normColBytes.second = drawData.normColBytes.size();
+        r.colVelFloats.second = drawData.colVelFloats.size();
         r.viewProjIndices.second = drawData.viewProjIndices.size();
         r.worldIndices.second = drawData.worldIndices.size();
         r.fogIndices.second = drawData.fogIndices.size();
@@ -201,6 +204,7 @@ namespace RT64 {
             { drawData.tcFloats.data(), drawRanges.tcFloats, sizeof(float), RenderBufferFlag::FORMATTED, { RenderFormat::R32_FLOAT }, &drawBuffers.texcoordBuffer },
             { drawData.tcVelFloats.data(), drawRanges.tcVelFloats, sizeof(float), RenderBufferFlag::FORMATTED, { RenderFormat::R32_FLOAT }, &drawBuffers.texcoordVelocityBuffer },
             { drawData.normColBytes.data(), drawRanges.normColBytes, sizeof(uint8_t), RenderBufferFlag::FORMATTED | RenderBufferFlag::STORAGE, { RenderFormat::R8_UINT, RenderFormat::R8_SINT }, &drawBuffers.normalColorBuffer },
+            { drawData.colVelFloats.data(), drawRanges.colVelFloats, sizeof(float), RenderBufferFlag::FORMATTED, { RenderFormat::R32_FLOAT }, &drawBuffers.colorVelocityBuffer },
             { drawData.viewProjIndices.data(), drawRanges.viewProjIndices, sizeof(uint16_t), RenderBufferFlag::FORMATTED | RenderBufferFlag::STORAGE, { RenderFormat::R16_UINT }, &drawBuffers.viewProjIndicesBuffer },
             { drawData.worldIndices.data(), drawRanges.worldIndices, sizeof(uint16_t), RenderBufferFlag::FORMATTED | RenderBufferFlag::STORAGE, { RenderFormat::R16_UINT }, &drawBuffers.worldIndicesBuffer },
             { drawData.fogIndices.data(), drawRanges.fogIndices, sizeof(uint16_t), RenderBufferFlag::FORMATTED | RenderBufferFlag::STORAGE, { RenderFormat::R16_UINT }, &drawBuffers.fogIndicesBuffer },
@@ -259,6 +263,7 @@ namespace RT64 {
         nextDrawDataRange(r.tcFloats);
         nextDrawDataRange(r.tcVelFloats);
         nextDrawDataRange(r.normColBytes);
+        nextDrawDataRange(r.colVelFloats);
         nextDrawDataRange(r.viewProjIndices);
         nextDrawDataRange(r.worldIndices);
         nextDrawDataRange(r.fogIndices);

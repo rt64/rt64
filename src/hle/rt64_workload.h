@@ -29,6 +29,7 @@ namespace RT64 {
         std::vector<float> tcFloats;
         std::vector<float> tcVelFloats;
         std::vector<uint8_t> normColBytes;
+        std::vector<float> colVelFloats;
         std::vector<uint16_t> viewProjIndices;
         std::vector<uint16_t> worldIndices;
         std::vector<uint16_t> fogIndices;
@@ -107,6 +108,7 @@ namespace RT64 {
         Range tcFloats;
         Range tcVelFloats;
         Range normColBytes;
+        Range colVelFloats;
         Range viewProjIndices;
         Range worldIndices;
         Range fogIndices;
@@ -139,6 +141,7 @@ namespace RT64 {
         BufferPair texcoordBuffer;
         BufferPair texcoordVelocityBuffer;
         BufferPair normalColorBuffer;
+        BufferPair colorVelocityBuffer;
         BufferPair viewProjIndicesBuffer;
         BufferPair worldIndicesBuffer;
         BufferPair fogIndicesBuffer;
