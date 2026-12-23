@@ -385,6 +385,10 @@ namespace RT64 {
                     uploads.emplace_back(BufferUploader::Upload{ workload.drawData.velFloats.data(), { 0, workload.drawData.velFloats.size() }, sizeof(float), RenderBufferFlag::FORMATTED, { RenderFormat::R32_FLOAT }, &workload.drawBuffers.velocityBuffer });
                 }
 
+                if (it.second.colorVelocity) {
+                    uploads.emplace_back(BufferUploader::Upload{ workload.drawData.colVelFloats.data(), { 0, workload.drawData.colVelFloats.size() }, sizeof(float), RenderBufferFlag::FORMATTED, { RenderFormat::R32_FLOAT }, &workload.drawBuffers.colorVelocityBuffer });
+                }
+
                 if (it.second.texcoordVelocity) {
                     uploads.emplace_back(BufferUploader::Upload{ workload.drawData.tcVelFloats.data(), { 0, workload.drawData.tcVelFloats.size() }, sizeof(float), RenderBufferFlag::FORMATTED, { RenderFormat::R32_FLOAT }, &workload.drawBuffers.texcoordVelocityBuffer });
                 }
@@ -751,6 +755,26 @@ namespace RT64 {
                 }
 
                 modifiedBuffers.positionVelocity = true;
+            }
+        }
+
+        const TransformGroup &prevGroup = prevWorkload.drawData.transformGroups[prevWorkload.drawData.worldTransformGroups[prevTransformIndex]];
+        if ((curGroup.colorInterpolation == G_EX_COMPONENT_INTERPOLATE) && (prevGroup.colorInterpolation == G_EX_COMPONENT_INTERPOLATE) && (curVertexCount == prevVertexCount)) {
+            const std::vector<uint8_t> &curColBytes = curWorkload.drawData.normColBytes;
+            const std::vector<uint8_t> &prevColBytes = prevWorkload.drawData.normColBytes;
+            std::vector<float> &curColVelFloats = curWorkload.drawData.colVelFloats;
+            for (uint32_t i = 0; i < curVertexCount; i++) {
+                const uint32_t curIndex = curVertexIndex + i;
+                const uint32_t prevIndex = prevVertexIndex + i;
+                const bool interpolateRgb = (curWorkload.drawData.lightCounts[curIndex] == 0) && (prevWorkload.drawData.lightCounts[prevIndex] == 0);
+                const bool interpolateAlpha = (curWorkload.drawData.fogIndices[curIndex] == 0) && (prevWorkload.drawData.fogIndices[prevIndex] == 0);
+                for (uint32_t j = 0; j < 4; j++) {
+                    if ((j < 3) ? interpolateRgb : interpolateAlpha) {
+                        const float delta = float(curColBytes[curIndex * 4 + j]) - float(prevColBytes[prevIndex * 4 + j]);
+                        curColVelFloats[curIndex * 4 + j] = delta;
+                        modifiedBuffers.colorVelocity = modifiedBuffers.colorVelocity || (delta != 0.0f);
+                    }
+                }
             }
         }
 

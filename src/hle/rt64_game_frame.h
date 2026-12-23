@@ -103,14 +103,16 @@ namespace RT64 {
     struct ModifiedBuffers {
         bool positionVelocity = false;
         bool texcoordVelocity = false;
+        bool colorVelocity = false;
 
         void merge(const ModifiedBuffers &modifiedBuffers) {
             positionVelocity |= modifiedBuffers.positionVelocity;
             texcoordVelocity |= modifiedBuffers.texcoordVelocity;
+            colorVelocity |= modifiedBuffers.colorVelocity;
         }
 
         bool empty() const {
-            return !positionVelocity && !texcoordVelocity;
+            return !positionVelocity && !texcoordVelocity && !colorVelocity;
         }
     };
 

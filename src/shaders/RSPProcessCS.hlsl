@@ -40,6 +40,7 @@ StructuredBuffer<float4x4> worldTransforms : register(t18);
 RWStructuredBuffer<float4> dstPos : register(u19);
 RWStructuredBuffer<float2> dstTc : register(u20);
 RWStructuredBuffer<float4> dstCol : register(u21);
+Buffer<float> srcColVel : register(t22);
 
 [numthreads(GROUP_SIZE, 1, 1)]
 void CSMain(uint vertexIndex : SV_DispatchThreadID) {
@@ -65,6 +66,10 @@ void CSMain(uint vertexIndex : SV_DispatchThreadID) {
     const float3 vel = float3(srcVel[posIndex + 0], srcVel[posIndex + 1], srcVel[posIndex + 2]);
     float4 tfPos = mul(mul(viewProjMat, worldMat), float4(pos - vel * (1.0f - gConstants.curFrameWeight), 1.0f));
 
+    const float4 color = float4(srcCol[normColIndex + 0], srcCol[normColIndex + 1], srcCol[normColIndex + 2], srcCol[normColIndex + 3]);
+    const float4 colorVel = float4(srcColVel[normColIndex + 0], srcColVel[normColIndex + 1], srcColVel[normColIndex + 2], srcColVel[normColIndex + 3]);
+    const float4 interpolatedColor = (color - colorVel * (1.0f - gConstants.curFrameWeight)) / 255.0f;
+
     // Fog.
     const uint fogIndex = srcFogIndices[vertexOffsetIndex];
     float4 vertexColor;
@@ -74,7 +79,7 @@ void CSMain(uint vertexIndex : SV_DispatchThreadID) {
         vertexColor.a = clamp(fogAlpha / 255.0f, 0.0f, 1.0f);
     }
     else {
-        vertexColor.a = srcCol[normColIndex + 3] / 255.0f;
+        vertexColor.a = interpolatedColor.a;
     }
 
     // Texgen.
@@ -111,11 +116,7 @@ void CSMain(uint vertexIndex : SV_DispatchThreadID) {
         vertexColor.rgb = min(resultColor, 1.0f);
     }
     else {
-        vertexColor.rgb = float3(
-            srcCol[normColIndex + 0] / 255.0f, 
-            srcCol[normColIndex + 1] / 255.0f, 
-            srcCol[normColIndex + 2] / 255.0f
-        );
+        vertexColor.rgb = interpolatedColor.rgb;
     }
     
     // HACK: For handling geometry exactly at the near clip plane of the viewport. This hack can
