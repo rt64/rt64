@@ -156,7 +156,7 @@ namespace RT64 {
 
         void popMatrixGroupV1(State *state, DisplayList **dl) {
             const uint8_t popCount = (*dl)->p1(0, 8);
-            const uint8_t proj = (*dl)->p0(8, 1);
+            const uint8_t proj = (*dl)->p1(8, 1);
             state->rsp->popMatrixId(popCount, proj);
         }
 
